@@ -10,16 +10,15 @@ head -n 1 signif.txt.tsv | tr '\t' '\n' | wc -l
 Answer:
 47
 
-
-4. Create a new file with YEAR, EQ_PRIMARY, COUNTRY
+3. Create a new file with YEAR, EQ_PRIMARY, COUNTRY
 Command:
 cut -f3,10,18 signif.txt.tsv > Year_Mag_Country.tsv
 Answer:
 File Year_Mag_Country.tsv created with 3 columns
 
-6. Number of unique countries
+4. Top 10 largest earthquakes
 Command:
-awk -F'\t' 'NR>1 {print $3}' Year_Mag_Country.tsv | sort | uniq | wc -l
+tail -n +2 Year_Mag_Country.tsv | sort -k2,2 -nr | head -n 10
 Answer:
 1960     9.5    CHILE
 1964     9.2    USA
@@ -32,19 +31,26 @@ Answer:
 1716     8.8    PERU
 1965     8.7    USA
 
-7. Earthquakes in USA or USA TERRITORY
+5.Number of unique countries
+Command:
+awk -F'\t' 'NR>1 {print $3}' Year_Mag_Country.tsv | sort | uniq | wc -l
+Answer:
+153
+
+
+6. Earthquakes in USA or USA TERRITORY
 Command:
 awk -F'\t' 'NR>1 && ($3=="USA" || $3=="USA TERRITORY")' Year_Mag_Country.tsv | wc -l
 Answer:
 294
 
-8. Earthquakes in USA only
+7. Earthquakes in USA only
 Command:
 awk -F'\t' 'NR>1 && $3=="USA"' Year_Mag_Country.tsv | wc -l
 Answer:
 255
 
-9. Top 10 countries by earthquakes
+8. Top 10 countries by earthquakes
 Command:
 awk -F'\t' 'NR>1 {print $3}' Year_Mag_Country.tsv | sort | uniq -c | sort -nr | head -n 10
 Answer:
@@ -59,7 +65,7 @@ Answer:
     207 PHILIPPINES
     193 MEXICO
 
-10. Script countEq.sh
+9. Script countEq.sh
 Script:
 #!/bin/bash
 awk -F'\t' -v country="$1" 'NR>1 && $3==country' Year_Mag_Country.tsv | wc -l
@@ -69,7 +75,7 @@ Answer:
 255
 
 
-11. Script countEq_getLargestEq.sh
+10. Script countEq_getLargestEq.sh
 Script:
 #!/bin/bash
 echo "Total number of earthquakes:"
@@ -86,7 +92,7 @@ Total number of earthquakes:
 Largest earthquake magnitude:
  9.5
 
-12. Top 10 years by earthquakes
+11. Top 10 years by earthquakes
 Command:
 awk -F'\t' 'NR>1 {print $1}' Year_Mag_Country.tsv | sort | uniq -c | sort -nr | head -n 10
 Answer:
