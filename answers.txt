@@ -1,0 +1,102 @@
+1. How many earthquakes are listed in the table?
+Command:
+tail -n +2 signif.txt.tsv | wc -l
+Answer: 
+5958
+
+2. How many columns are in the table?
+Command:
+head -n 1 signif.txt.tsv | tr '\t' '\n' | wc -l
+Answer:
+47
+
+
+4. Create a new file with YEAR, EQ_PRIMARY, COUNTRY
+Command:
+cut -f3,10,18 signif.txt.tsv > Year_Mag_Country.tsv
+Answer:
+File Year_Mag_Country.tsv created with 3 columns
+
+6. Number of unique countries
+Command:
+awk -F'\t' 'NR>1 {print $3}' Year_Mag_Country.tsv | sort | uniq | wc -l
+Answer:
+1960     9.5    CHILE
+1964     9.2    USA
+2011     9.1    JAPAN
+2004     9.1    INDONESIA
+1952     9.0    RUSSIA
+1700     9.0    USA
+2010     8.8    CHILE
+1812     8.8    USA
+1716     8.8    PERU
+1965     8.7    USA
+
+7. Earthquakes in USA or USA TERRITORY
+Command:
+awk -F'\t' 'NR>1 && ($3=="USA" || $3=="USA TERRITORY")' Year_Mag_Country.tsv | wc -l
+Answer:
+294
+
+8. Earthquakes in USA only
+Command:
+awk -F'\t' 'NR>1 && $3=="USA"' Year_Mag_Country.tsv | wc -l
+Answer:
+255
+
+9. Top 10 countries by earthquakes
+Command:
+awk -F'\t' 'NR>1 {print $3}' Year_Mag_Country.tsv | sort | uniq -c | sort -nr | head -n 10
+Answer:
+    579 CHINA
+    400 JAPAN
+    365 IRAN
+    363 INDONESIA
+    324 ITALY
+    319 TURKEY
+    259 GREECE
+    255 USA
+    207 PHILIPPINES
+    193 MEXICO
+
+10. Script countEq.sh
+Script:
+#!/bin/bash
+awk -F'\t' -v country="$1" 'NR>1 && $3==country' Year_Mag_Country.tsv | wc -l
+Example call:
+./countEq.sh USA
+Answer: 
+255
+
+
+11. Script countEq_getLargestEq.sh
+Script:
+#!/bin/bash
+echo "Total number of earthquakes:"
+awk -F'\t' -v country="$1" 'NR>1 && $3==country' Year_Mag_Country.tsv | wc -l
+
+echo "Largest earthquake magnitude:"
+awk -F'\t' -v country="$1" 'NR>1 && $3==country {print $2}' Year_Mag_Country.tsv | sort -nr | head -n 1
+
+Example call:
+./countEq_getLargestEq.sh CHILE
+Answer: 
+Total number of earthquakes:
+192
+Largest earthquake magnitude:
+ 9.5
+
+12. Top 10 years by earthquakes
+Command:
+awk -F'\t' 'NR>1 {print $1}' Year_Mag_Country.tsv | sort | uniq -c | sort -nr | head -n 10
+Answer:
+     78 2004
+     77 2008
+     72 2003
+     67 2007
+     62 2010
+     61 2006
+     60 2009
+     60 2005
+     60 2002
+     59 2011
